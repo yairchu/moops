@@ -22,8 +22,11 @@ def _notebook_scripts() -> list[pathlib.Path]:
 def test_example_notebooks_run_as_scripts(
     script: pathlib.Path, args: tuple[str, ...]
 ) -> None:
+    # Plain marimo notebooks only acquire CLI help through the bridge.
+    plain = script == pathlib.Path("examples/basics/plain.py")
+    command = ["moops", "run"] if plain and args else [sys.executable]
     result = subprocess.run(
-        [sys.executable, str(script), *args],
+        [*command, str(script), *args],
         cwd=ROOT,
         text=True,
         capture_output=True,
@@ -34,7 +37,7 @@ def test_example_notebooks_run_as_scripts(
     assert result.returncode == 0, result.stderr
     assert "UserWarning: " not in result.stderr, result.stderr
     if args == ("--help",):
-        assert "Usage:" in result.stdout
+        assert ("--gift-wrap" if plain else "Usage:") in result.stdout
 
 
 def test_variant_embed_help_shows_only_active_branch() -> None:

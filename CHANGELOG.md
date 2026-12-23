@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `moops run` infers CLI options from ordinary marimo widgets and forwards
+  arguments to existing moops scripts. Plain notebooks run with defaults
+  even for `--help`.
+
 ### Fixed
 
 - `args.md` now dedents its text on the CLI, as marimo does in notebooks.

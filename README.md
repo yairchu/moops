@@ -14,6 +14,31 @@ Using `moops`, both implementations are merged into one.
 
 `uv add` (or `pip install`) `moops`
 
+## Run an existing marimo notebook
+
+Install moops alongside your notebook dependencies, then try the
+[shipping example](examples/basics/plain.py).
+
+```sh
+moops run examples/basics/plain.py --help
+moops run examples/basics/plain.py --quantity 4 --shipping Express --gift-wrap
+# Total: $58
+```
+
+**Plain notebooks execute with defaults even for help or invalid arguments.**
+Moops then applies the options together and marimo reruns dependent cells.
+Side effects can happen twice. Normal prints are preserved and a global
+`result`, if present, is printed at the end.
+
+Global sliders, numbers, checkboxes, switches, text inputs, text areas,
+radios, dropdowns and multiselects become options (`gift_wrap` becomes
+`--gift-wrap`). Use option labels for selections. Discovery uses the initial
+controls only.
+
+Notebooks importing moops run as scripts with their existing CLI, including
+mixed notebooks. Override import detection with `moops run --mode plain`
+or `moops run --mode moops` before the notebook path.
+
 ## Transition guide
 
 * Create your argument group: `args = moops.Group()`

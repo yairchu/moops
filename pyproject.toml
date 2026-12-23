@@ -27,6 +27,10 @@ dependencies = [
     "rich>=15.0.0",
 ]
 
+[project.scripts]
+moops = "moops._cli:main"
+
+
 [project.optional-dependencies]
 # Interface.strategy() builds a Hypothesis strategy; only needed for testing.
 test = ["hypothesis"]
