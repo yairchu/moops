@@ -42,8 +42,11 @@ programmatic inputs.
    `interface.run_button`. Keep them in a separate cell downstream of the
    interface so CLI arguments are validated before gated computation begins.
 7. Preserve output cells unless moops has a direct reason to own them. Common
-   safe replacements are `args.md`, `args.table`, `args.progress_bar`, and
-   `args.spinner` when the output should also behave well in CLI runs.
+   safe replacements are `args.md`, `args.figure`, `args.table`,
+   `args.progress_bar`, and `args.spinner` when the output should also behave
+   well in CLI runs. `args.figure` draws only on terminals with Kitty graphics;
+   check `args.graphics_supported` to skip expensive plotting or print a text
+   fallback elsewhere.
 8. If the notebook has many options or users often reuse option sets, consider
    presets:
 
@@ -81,6 +84,9 @@ Use the closest `Group` method:
 - `mo.ui.file_browser` -> `args.file_browser`
 - `mo.ui.run_button` -> `interface.run_button`
 - `mo.ui.table` -> `args.table` only when CLI table output is useful
+- a matplotlib `Figure` or `Axes`, a PIL image, or PNG bytes as a cell's output
+  -> `args.figure(fig)`, kept as the cell's last expression, when the plot is
+  useful in CLI runs
 - `mo.status.progress_bar` -> `args.progress_bar`
 - `mo.status.spinner` -> `args.spinner`
 
@@ -131,6 +137,21 @@ Run the smallest checks that prove the migrated notebook still works:
 - The notebook as a script with default arguments.
 - One representative CLI invocation with non-default arguments.
 - Any existing tests that import or execute the notebook.
+- If the notebook uses `args.figure`, look at its figures, both at default and
+  at non-default arguments.
+
+`args.figure` draws only on a terminal with Kitty graphics; elsewhere it prints
+`[figure omitted: ...]`. Without such a terminal, capture the figures as PNG
+files with this skill's `scripts/capture_output.py`, then open them:
+
+```sh
+python SKILL_DIR/scripts/capture_output.py OUT_DIR python notebook.py --option VALUE
+```
+
+Use a new `OUT_DIR` for each run. The script also writes the notebook's output
+to `OUT_DIR/report.md`, with links to the figures, and exits with the notebook's
+exit status. It needs macOS or Linux. The captured text is as rendered for a
+terminal; for the Markdown source, pipe the notebook's output instead.
 
 If a project uses `uv`, prefer `uv run ...`. Otherwise use the project's
 existing toolchain; do not introduce one just for the migration.
