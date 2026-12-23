@@ -2,6 +2,7 @@ import dataclasses
 import sys
 
 import marimo as mo
+from marimo._runtime.context import ContextNotInitializedError, get_context
 
 help_flags = ["--help", "-h"]
 interactive_flag = "--interactive"
@@ -82,13 +83,30 @@ class ParseState:
 def split_argv(args: list[str] | None) -> tuple[str, list[str]]:
     """Split argv-shaped input into (command, options)."""
     if args is None:
-        args = sys.argv
-        if mo.running_in_notebook():
-            # When notebooks embed other notebooks,
-            # the outer notebook is the last argument in sys.argv
-            args = args[-1:]
+        args = _notebook_argv() if mo.running_in_notebook() else sys.argv
     cmd, *rest = args
     return cmd, rest
+
+
+def _notebook_argv() -> list[str]:
+    """The outermost notebook's argv: its file, then the arguments after `--`.
+
+    Read from marimo's context rather than `sys.argv`, where every embedded
+    notebook prepends its own file. The arguments are for the outermost
+    notebook, so an embedded one gets only the command name.
+    """
+    try:
+        ctx = get_context()
+    except ContextNotInitializedError:
+        return sys.argv[:1]
+    embedded = ctx.parent is not None
+    while ctx.parent is not None:
+        ctx = ctx.parent
+    # Without notebook arguments, argv can be that of the process serving the
+    # notebook, such as uvicorn, whose options are not ours to parse.
+    if embedded or not ctx.cli_args.to_dict():
+        return ctx.argv[:1]
+    return ctx.argv
 
 
 def _is_negative_number_token(arg: str) -> bool:

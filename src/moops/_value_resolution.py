@@ -32,23 +32,9 @@ class ValueResolver:
             return self.overrides[key]
         query_value = self._query_value(control, key)
         if self.preset_state is not None:
-            if changed := self.query_params.changed_value(key):
-                if query_value is not _UNSET:
-                    return query_value
-                if changed.query_encoded:
-                    match control.parse_query_value(changed.value):
-                        case _options.ParseResult(value=v):
-                            return v
-                        case _:
-                            pass
-                else:
-                    changed_value = changed.value
-                    formatted = control.format_query_value(changed_value)
-                    if formatted is None or isinstance(
-                        control.parse_query_value(formatted), _options.ParseResult
-                    ):
-                        return changed_value
-                self.query_params.forget_changed_value(key)
+            edited = self._edited_value(control, key, query_value)
+            if edited is not _UNSET:
+                return edited
             # Honor live notebook list state over the preset: if the persisted
             # query matches the value the caller passed (so it reflects the
             # current edited state rather than a stale param), keep it. Compare
@@ -76,7 +62,14 @@ class ValueResolver:
         match control.parse(self.state.args):
             case _options.ParseError(message=msg):
                 self.state.validation_errors[control.option] = msg
+                if mo.running_in_notebook():
+                    warnings.warn(msg, stacklevel=4)
             case _options.ParseResult(value=v):
+                # An edit back to the default leaves no query value.
+                edited = self._edited_value(control, key, query_value)
+                if edited is not _UNSET:
+                    return edited
+                self.query_params.sync(control, key, v)
                 return v
             case None:
                 if self.state.args.is_interactive and not mo.running_in_notebook():
@@ -91,6 +84,36 @@ class ValueResolver:
                 case _:
                     pass
         return default
+
+    def _edited_value(
+        self,
+        control: _options.InputControl,
+        key: str,
+        query_value: typing.Any,
+    ) -> typing.Any:
+        """The control's value if it was edited in the notebook, else ``_UNSET``.
+
+        Forgets an edit that the control can no longer represent.
+        """
+        changed = self.query_params.changed_value(key)
+        if changed is None:
+            return _UNSET
+        if query_value is not _UNSET:
+            return query_value
+        if changed.query_encoded:
+            match control.parse_query_value(changed.value):
+                case _options.ParseResult(value=v):
+                    return v
+                case _:
+                    pass
+        else:
+            formatted = control.format_query_value(changed.value)
+            if formatted is None or isinstance(
+                control.parse_query_value(formatted), _options.ParseResult
+            ):
+                return changed.value
+        self.query_params.forget_changed_value(key)
+        return _UNSET
 
     def _normalized_default(
         self,

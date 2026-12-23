@@ -13,6 +13,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `args.md` now dedents its text on the CLI, as marimo does in notebooks.
   Text from an indented triple-quoted string was rendered in terminals as a
   code block after its first line, and kept its indentation in piped output.
+- Arguments given to marimo after `--`, as in
+  `marimo export html notebook.py -- --option VALUE`, now set the notebook's
+  controls. They were silently ignored. With `marimo edit` and `marimo run` they
+  set the initial values, and values in the notebook's URL take precedence.
 
 ## [0.17.1] - 2026-11-01 - Validate interface creation cells
 

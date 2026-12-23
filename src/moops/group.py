@@ -75,6 +75,11 @@ class Group:
 
         self.option: str = ""
         command, rest = _parse.split_argv(cli_args)
+        self._query_params = _query_params.QueryParams.from_notebook()
+        if cli_args is None and self._query_params.has_user_params():
+            # The notebook's arguments only set its initial state. From then on
+            # the URL holds it, omitting the options that are at their default.
+            rest = []
         self._command = (
             str(mo.query_params().get("file", command))
             if mo.running_in_notebook()
@@ -88,7 +93,6 @@ class Group:
         self._input_map = _input_map.InputMap()
         self._overrides: dict[str, typing.Any] = {}
         self._presets = presets
-        self._query_params = _query_params.QueryParams.from_notebook()
         self._preset_state = self._resolve_preset_state()
         self._parent_group: Group | None = None
         # Set by moops.embed() on the injected args: names of defs other than
