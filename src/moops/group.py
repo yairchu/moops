@@ -340,6 +340,9 @@ class Group:
             return None
         if notebook_only and self.output_mode is not OutputMode.NOTEBOOK:
             return None
+        if self.output_mode is not OutputMode.NOTEBOOK:
+            # mo.md does this itself: indented triple-quoted text is not code.
+            text = inspect.cleandoc(text)
         text = _markdown.demote_markdown_headings(text, self._markdown_heading_offset)
         if self.output_mode is OutputMode.NOTEBOOK:
             return mo.md(text)

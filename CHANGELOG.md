@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `args.md` now dedents its text on the CLI, as marimo does in notebooks.
+  Text from an indented triple-quoted string was rendered in terminals as a
+  code block after its first line, and kept its indentation in piped output.
+
 ## [0.17.1] - 2026-11-01 - Validate interface creation cells
 
 ### Fixed
