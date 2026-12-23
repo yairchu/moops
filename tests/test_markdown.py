@@ -129,6 +129,28 @@ def test_cli_markdown_renders_styling_when_stdout_is_terminal(
     assert "**" not in output
 
 
+def test_cli_markdown_dedents_indented_text(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    stream = _FakeTTY()
+    monkeypatch.setattr(group_module.sys, "stdout", stream)
+    g = Group(cli_args=["script.py"])
+
+    # As in mo.md, the indentation of a triple-quoted string is not Markdown.
+    # If kept, it turns everything after the first line into a code block.
+    g.md(
+        """
+        # Title
+
+        Some **bold** text
+        """
+    )
+
+    output = stream.getvalue()
+    assert "bold" in output
+    assert "**" not in output
+
+
 def test_subgroup_markdown_heading_offset_is_configurable(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
