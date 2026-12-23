@@ -25,6 +25,9 @@ moops run examples/basics/plain.py --quantity 4 --shipping Express --gift-wrap
 # Total: $58
 ```
 
+Use `moops run examples/basics/plain.py --interactive --quantity 4` to prompt
+for the remaining options. Press Enter to keep a default.
+
 **Plain notebooks execute with defaults even for help or invalid arguments.**
 Moops then applies the options together and marimo reruns dependent cells.
 Side effects can happen twice. Normal prints are preserved and a global

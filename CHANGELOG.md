@@ -11,8 +11,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - `moops run` infers CLI options from ordinary marimo widgets and forwards
-  arguments to existing moops scripts. Plain notebooks run with defaults
-  even for `--help`.
+  arguments to existing moops scripts. Use `--interactive` to prompt for omitted
+  options. Plain notebooks run with defaults even for `--help`.
 
 ### Fixed
 
