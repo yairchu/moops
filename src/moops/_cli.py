@@ -15,6 +15,8 @@ from typing import Any
 
 from marimo._plugins.ui._core.ui_element import UIElement
 
+from . import _terminal_graphics
+
 
 def _uses_moops(path: Path) -> bool:
     for node in ast.walk(ast.parse(path.read_bytes())):
@@ -203,7 +205,16 @@ async def _run(path: Path, argv: list[str]) -> None:
         set_ui_element_queue=queue.Queue(),
         virtual_file_storage=None,
     )
+    figures: dict[str, Any] = {}
+
+    def capture(cell: Any, _context: Any, run_result: Any) -> None:
+        # A rerun may replace a plot with text or no output at all.
+        figures[cell.cell_id] = _terminal_graphics.figure_from_output(run_result.output)
+
+    graphics = _terminal_graphics.prepare()
     with kernel_session(args) as (kernel, _):
+        if graphics:
+            kernel._hooks.add_post_execution(capture)  # pyright: ignore[reportPrivateUsage]
         await kernel.run(
             [ExecuteCellCommand(cid, code) for cid, code in cells.code_map().items()]
         )
@@ -220,8 +231,18 @@ async def _run(path: Path, argv: list[str]) -> None:
                 raise cell.exception
         if kernel.errors:
             parser.error(str(kernel.errors))
-        if "result" in kernel.globals:
-            print(kernel.globals["result"])
+        result = kernel.globals.get("result")
+        result_figure = _terminal_graphics.figure_from_output(result)
+        if graphics:
+            for cid in cells.cell_ids():
+                if figures.get(cid) is not None:
+                    _terminal_graphics.display(figures[cid])
+            if result_figure is not None and not any(
+                fig is result_figure for fig in figures.values()
+            ):
+                _terminal_graphics.display(result_figure)
+        if "result" in kernel.globals and result_figure is None:
+            print(result)
 
 
 def main() -> None:

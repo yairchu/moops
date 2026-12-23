@@ -63,6 +63,42 @@ def detect(
     )
 
 
+def prepare() -> bool:
+    """Configure plotting only when the terminal can display the result."""
+    if not detect():
+        return False
+    ensure_nongui_matplotlib()
+    return True
+
+
+def figure_from_output(output: typing.Any) -> typing.Any:
+    """Recognize cell outputs without importing optional plotting libraries."""
+    if isinstance(output, bytes) and output.startswith(b"\x89PNG\r\n\x1a\n"):
+        return output
+    pil = sys.modules.get("PIL.Image")
+    if pil and isinstance(output, pil.Image):
+        return output
+    mpl = sys.modules.get("matplotlib.artist")
+    if mpl:
+        # pyplot.plot() returns a list of lines sharing a single figure.
+        if isinstance(output, (list, tuple)) and output:
+            items = typing.cast(typing.Sequence[typing.Any], output)
+            first = items[0]
+            if isinstance(first, mpl.Artist) and all(
+                isinstance(item, mpl.Artist) and item.figure is first.figure
+                for item in items
+            ):
+                return first.figure
+        if isinstance(output, mpl.Artist):
+            return typing.cast(typing.Any, output).figure
+    return None
+
+
+def display(fig: typing.Any, *, dpi: int | None = None) -> None:
+    """Render one figure through the shared terminal graphics protocol."""
+    emit(to_png(fig, dpi=dpi))
+
+
 def to_png(fig: typing.Any, *, dpi: int | None = None) -> bytes:
     """Rasterize ``fig`` to PNG bytes by duck-typing common figure objects.
 

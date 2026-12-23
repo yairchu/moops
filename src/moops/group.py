@@ -400,10 +400,7 @@ class Group:
             return True
         if self.output_mode is None:
             return False
-        if not _terminal_graphics.detect():
-            return False
-        _terminal_graphics.ensure_nongui_matplotlib()
-        return True
+        return _terminal_graphics.prepare()
 
     def figure(
         self,
@@ -428,7 +425,7 @@ class Group:
             return None
         if self.output_mode is OutputMode.NOTEBOOK:
             return mo.image(fig) if isinstance(fig, bytes) else fig
-        _terminal_graphics.emit(_terminal_graphics.to_png(fig, dpi=dpi))
+        _terminal_graphics.display(fig, dpi=dpi)
         return None
 
     def table(

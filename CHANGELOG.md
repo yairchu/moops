@@ -12,7 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `moops run` infers CLI options from ordinary marimo widgets and forwards
   arguments to existing moops scripts. Use `--interactive` to prompt for omitted
-  options. Plain notebooks run with defaults even for `--help`.
+  options. Final cell plots and images display inline on terminals supporting
+  Kitty graphics. Plain notebooks run with defaults even for `--help`.
 
 ### Fixed
 

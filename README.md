@@ -17,7 +17,7 @@ Using `moops`, both implementations are merged into one.
 ## Run an existing marimo notebook
 
 Install moops alongside your notebook dependencies, then try the
-[shipping example](examples/basics/plain.py).
+[shipping example](examples/basics/plain.py) with Matplotlib installed.
 
 ```sh
 moops run examples/basics/plain.py --help
@@ -32,6 +32,10 @@ for the remaining options. Press Enter to keep a default.
 Moops then applies the options together and marimo reruns dependent cells.
 Side effects can happen twice. Normal prints are preserved and a global
 `result`, if present, is printed at the end.
+
+Terminals supporting Kitty graphics display final Matplotlib plots, Pillow
+images and PNG bytes returned directly by cells. Redirected output stays
+text-only.
 
 Global sliders, numbers, checkboxes, switches, text inputs, text areas,
 radios, dropdowns and multiselects become options (`gift_wrap` becomes

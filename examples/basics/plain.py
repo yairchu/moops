@@ -29,9 +29,25 @@ def _(mo):
 
 @app.cell
 def _(gift_wrap, quantity, shipping):
-    total = quantity.value * 10 + (shipping.value or 0) + 3 * gift_wrap.value
-    result = f"Total: ${total}"
+    costs = {
+        "Items": quantity.value * 10,
+        "Shipping": shipping.value or 0,
+        "Gift wrap": 3 * gift_wrap.value,
+    }
+    result = f"Total: ${sum(costs.values())}"
     result
+    return (costs,)
+
+
+@app.cell
+def _(costs):
+    import matplotlib.pyplot as plt
+
+    _fig, _ax = plt.subplots(figsize=(5, 2))
+    _ax.barh(list(costs), list(costs.values()))
+    _ax.set_xlabel("Cost ($)")
+    _fig
+    return
 
 
 if __name__ == "__main__":
